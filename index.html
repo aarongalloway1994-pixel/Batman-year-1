@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Batman Training" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>🦇 Batman Arkham Training</title>
+  <style>
+    :root{--bat-black:#0a0a0a;--bat-dark:#111111;--bat-card:#1a1a1a;--bat-card2:#222222;--bat-yellow:#f5c518;--bat-yellow-dim:#c9a012;--bat-grey:#888;--bat-light:#ccc;--bat-white:#f0f0f0;--bat-red:#e63946;--bat-green:#2dc653;--bat-blue:#4cc9f0;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    html,body{height:100%;background:var(--bat-black);color:var(--bat-white);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden;}
+    #app{display:flex;flex-direction:column;height:100%;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);}
+    #topbar{background:var(--bat-dark);border-bottom:1px solid #2a2a2a;padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+    #bottomnav{background:var(--bat-dark);border-top:1px solid #2a2a2a;display:flex;flex-shrink:0;}
+    .nav-btn{flex:1;padding:10px 4px 8px;background:none;border:none;color:var(--bat-grey);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:color .2s;}
+    .nav-btn .nav-icon{font-size:20px;line-height:1;}
+    .nav-btn.active{color:var(--bat-yellow);}
+    #content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+    .view{display:none;padding:12px 14px;}
+    .view.active{display:block;}
+    .card{background:var(--bat-card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #2a2a2a;}
+    .card-title{font-size:13px;font-weight:700;color:var(--bat-yellow);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+    .card-sub{font-size:11px;color:var(--bat-grey);margin-bottom:10px;}
+    .phase-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+    .phase-tab{flex:1;min-width:70px;padding:8px 6px;background:var(--bat-card);border:1px solid #333;border-radius:10px;color:var(--bat-grey);font-size:11px;font-weight:600;text-align:center;cursor:pointer;transition:all .2s;}
+    .phase-tab.active{background:var(--bat-yellow);color:#000;border-color:var(--bat-yellow);}
+    .day-pills{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+    .day-pills::-webkit-scrollbar{display:none;}
+    .day-pill{flex-shrink:0;padding:7px 14px;background:var(--bat-card);border:1px solid #333;border-radius:20px;color:var(--bat-grey);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+    .day-pill.active{background:var(--bat-yellow);color:#000;border-color:var(--bat-yellow);}
+    .session-header{font-size:16px;font-weight:700;color:var(--bat-yellow);margin-bottom:4px;}
+    .session-sub{font-size:12px;color:var(--bat-grey);margin-bottom:12px;}
+    .block-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--bat-yellow-dim);margin:14px 0 6px;border-left:3px solid var(--bat-yellow);padding-left:8px;}
+    .ex-row{background:var(--bat-card2);border-radius:10px;padding:10px 12px;margin-bottom:6px;border-left:3px solid #333;}
+    .ex-row.priority{border-left-color:var(--bat-yellow);}
+    .ex-row.is-new{border-left-color:var(--bat-blue);}
+    .ex-row.is-circuit{border-left-color:var(--bat-red);background:#1a0a0a;}
+    .ex-name{font-size:14px;font-weight:600;color:var(--bat-white);margin-bottom:4px;}
+    .ex-detail{font-size:12px;color:var(--bat-grey);line-height:1.6;}
+    .ex-cue{font-size:11px;color:var(--bat-blue);margin-top:4px;font-style:italic;}
+    .badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;margin-left:6px;vertical-align:middle;}
+    .badge-new{background:var(--bat-blue);color:#000;}
+    .badge-drop{background:var(--bat-red);color:#fff;}
+    .badge-super{background:#9b5de5;color:#fff;}
+    .badge-priority{background:var(--bat-yellow);color:#000;}
+    .wu-section{background:#1e1e1e;border-radius:10px;padding:10px 12px;margin-bottom:10px;}
+    .wu-title{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--bat-grey);text-transform:uppercase;margin-bottom:6px;}
+    .wu-item{font-size:12px;color:#aaa;line-height:1.8;}
+    .rest-card{text-align:center;padding:40px 20px;}
+    .rest-icon{font-size:60px;margin-bottom:16px;}
+    .rest-title{font-size:20px;font-weight:700;color:var(--bat-yellow);margin-bottom:8px;}
+    .rest-text{font-size:14px;color:var(--bat-grey);line-height:1.6;}
+    .week-selector{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+    .week-selector::-webkit-scrollbar{display:none;}
+    .week-pill{flex-shrink:0;padding:7px 14px;background:var(--bat-card);border:1px solid #333;border-radius:20px;color:var(--bat-grey);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;}
+    .week-pill.active{background:var(--bat-yellow);color:#000;border-color:var(--bat-yellow);}
+    .kegel-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+    .kegel-stat{background:var(--bat-card);border-radius:10px;padding:10px;text-align:center;border:1px solid #2a2a2a;}
+    .kegel-stat-val{font-size:20px;font-weight:700;color:var(--bat-yellow);}
+    .kegel-stat-label{font-size:10px;color:var(--bat-grey);margin-top:2px;}
+    .kegel-session-card{background:var(--bat-card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #2a2a2a;}
+    .kegel-session-title{font-size:13px;font-weight:700;color:var(--bat-yellow);margin-bottom:10px;}
+    .kegel-set-row{background:var(--bat-card2);border-radius:10px;padding:10px 12px;margin-bottom:6px;}
+    .kegel-set-label{font-size:11px;color:var(--bat-grey);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+    .kegel-set-detail{font-size:13px;color:var(--bat-white);margin-top:3px;}
+    .kegel-timer-btn{width:100%;background:var(--bat-yellow);color:#000;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;letter-spacing:.5px;}
+    .kegel-timer-btn:active{background:var(--bat-yellow-dim);}
+    .kegel-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;}
+    .kegel-table th{background:#1e1e1e;color:var(--bat-yellow);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:8px 6px;text-align:center;}
+    .kegel-table td{padding:8px 6px;text-align:center;border-bottom:1px solid #1e1e1e;color:var(--bat-light);}
+    .kegel-table tr:last-child td{border-bottom:none;}
+    .schedule-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #1e1e1e;}
+    .schedule-time{font-size:12px;color:var(--bat-yellow);font-weight:600;width:70px;flex-shrink:0;}
+    .schedule-activity{font-size:13px;color:var(--bat-white);flex:1;}
+    .schedule-note{font-size:11px;color:var(--bat-grey);margin-top:2px;}
+    .schedule-kegel{color:var(--bat-blue)!important;font-weight:700!important;}
+    .schedule-training{color:var(--bat-yellow)!important;font-weight:700!important;}
+    .goal-bullet{font-size:13px;color:var(--bat-light);padding:6px 0 6px 14px;position:relative;line-height:1.5;border-bottom:1px solid #1e1e1e;}
+    .goal-bullet::before{content:"▸";position:absolute;left:0;color:var(--bat-yellow);}
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;}
+    .spacer{height:24px;}
+    .rest-timer-btn{margin-top:8px;background:#1e1800;border:1px solid #3d2f00;border-radius:8px;color:var(--bat-yellow);font-size:11px;padding:5px 12px;cursor:pointer;font-family:inherit;}
+    .rest-timer-btn:active{background:#2a2000;}
+    #timer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+    #timer-overlay.show{display:flex;}
+    #timer-circle{width:200px;height:200px;border-radius:50%;border:6px solid var(--bat-yellow);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:20px;}
+    #timer-count{font-size:56px;font-weight:700;color:var(--bat-yellow);}
+    #timer-label{font-size:13px;color:var(--bat-grey);margin-top:4px;}
+    #timer-task{font-size:16px;font-weight:600;color:var(--bat-white);margin-bottom:8px;text-align:center;max-width:280px;}
+    #timer-close{background:none;border:2px solid #444;border-radius:10px;color:var(--bat-grey);font-size:14px;padding:12px 30px;cursor:pointer;font-family:inherit;margin-top:20px;}
+    #timer-close:active{border-color:var(--bat-yellow);color:var(--bat-yellow);}
+    #toast{position:fixed;bottom:calc(80px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:var(--bat-card);border:1px solid var(--bat-yellow);color:var(--bat-yellow);font-size:13px;font-weight:600;padding:10px 20px;border-radius:20px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+    #toast.show{opacity:1;}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div>
+      <div style="font-size:17px;font-weight:700;color:var(--bat-yellow);">🦇 Batman Arkham</div>
+      <div style="font-size:11px;color:var(--bat-grey);" id="topbar-sub">Complete 4-Phase Training Programme</div>
+    </div>
+    <div style="font-size:22px;">🦇</div>
+  </div>
+  <div id="content">
+    <!-- TRAINING -->
+    <div class="view active" id="view-training">
+      <div class="phase-tabs" id="phase-tabs"></div>
+      <div class="day-pills" id="day-pills"></div>
+      <div id="workout-display"></div>
+    </div>
+    <!-- KEGEL -->
+    <div class="view" id="view-kegel">
+      <div class="card">
+        <div class="card-title">Daily Kegel Sessions</div>
+        <div class="card-sub">3 sessions every day — including rest days</div>
+        <div class="kegel-stats">
+          <div class="kegel-stat"><div class="kegel-stat-val">3</div><div class="kegel-stat-label">Sessions/Day</div></div>
+          <div class="kegel-stat"><div class="kegel-stat-val" id="k-sets">9</div><div class="kegel-stat-label">Daily Sets</div></div>
+          <div class="kegel-stat"><div class="kegel-stat-val" id="k-dur">4-5m</div><div class="kegel-stat-label">Per Session</div></div>
+        </div>
+      </div>
+      <div class="week-selector" id="week-selector"></div>
+      <div id="kegel-display"></div>
+      <div class="card">
+        <div class="card-title">Progression Table</div>
+        <div class="table-wrap">
+          <table class="kegel-table">
+            <thead><tr><th>Weeks</th><th>Quick Reps</th><th>Hold</th><th>Sets/Session</th><th>Daily Sets</th></tr></thead>
+            <tbody>
+              <tr><td>1-2</td><td>13</td><td>5s</td><td>3</td><td>9</td></tr>
+              <tr><td>3-4</td><td>19</td><td>6s</td><td>4</td><td>12</td></tr>
+              <tr><td>5-6</td><td>25</td><td>8s</td><td>4</td><td>12</td></tr>
+              <tr><td>7-8</td><td>30</td><td>10s</td><td>5</td><td>15</td></tr>
+              <tr><td>9-12</td><td>40</td><td>15s</td><td>5</td><td>15</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Session Times &amp; Form</div>
+        <div class="goal-bullet">Session 1 — 6:15 AM (Home, after ab routine)</div>
+        <div class="goal-bullet">Session 2 — 10:15 AM (Work, seated, discreet)</div>
+        <div class="goal-bullet">Session 3 — 9:30 PM (Home, before sleep)</div>
+        <div style="height:10px;"></div>
+        <div class="goal-bullet">Isolate pelvic floor ONLY — no glutes, thighs or abs</div>
+        <div class="goal-bullet">Breathe normally throughout — never hold breath</div>
+        <div class="goal-bullet">Full release between every contraction is essential</div>
+        <div class="goal-bullet">To identify muscle: briefly stop urine flow once</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Expected Results Timeline</div>
+        <div class="goal-bullet">Weeks 1-2 — Awareness established, muscle identified</div>
+        <div class="goal-bullet">Weeks 3-4 — Noticeable improvement in control</div>
+        <div class="goal-bullet">Weeks 5-6 — Volume improvements beginning</div>
+        <div class="goal-bullet">Weeks 7-8 — Force improvements clearly noticeable</div>
+        <div class="goal-bullet">Weeks 9-12 — Full Batman-level pelvic floor strength 🦇</div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <!-- SCHEDULE -->
+    <div class="view" id="view-schedule">
+      <div class="card">
+        <div class="card-title">Daily Schedule</div>
+        <div id="schedule-display"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Weekly Training Split</div>
+        <div class="goal-bullet" style="color:var(--bat-white);">Monday — Chest &amp; Triceps</div>
+        <div class="goal-bullet" style="color:var(--bat-white);">Tuesday — Back, Biceps &amp; Traps</div>
+        <div class="goal-bullet" style="color:var(--bat-white);">Wednesday — Legs &amp; Shoulders</div>
+        <div class="goal-bullet" style="color:var(--bat-white);">Thursday — Arms &amp; Core</div>
+        <div class="goal-bullet" style="color:#444;">Friday — REST</div>
+        <div class="goal-bullet" style="color:var(--bat-white);">Saturday — Arm Specialization</div>
+        <div class="goal-bullet" style="color:#444;">Sunday — REST</div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <!-- OVERVIEW -->
+    <div class="view" id="view-overview">
+      <div class="card">
+        <div class="card-title">Phase Structure</div>
+        <div class="table-wrap">
+          <table class="kegel-table">
+            <thead><tr><th>Phase</th><th>Months</th><th>Goal</th><th>Reps</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>1-3</td><td style="text-align:left">Foundation</td><td>8-15</td></tr>
+              <tr><td>2</td><td>4-6</td><td style="text-align:left">Hypertrophy</td><td>8-12</td></tr>
+              <tr><td>3</td><td>7-9</td><td style="text-align:left">Functional Strength</td><td>5-10</td></tr>
+              <tr><td>4</td><td>10-12</td><td style="text-align:left">Batman Conditioning</td><td>Mixed</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="phase-goals-display"></div>
+      <div class="spacer"></div>
+    </div>
+  </div>
+  <div id="bottomnav">
+    <button class="nav-btn active" id="nav-training" onclick="switchView('training')">
+      <span class="nav-icon">🏋️</span>Training
+    </button>
+    <button class="nav-btn" id="nav-kegel" onclick="switchView('kegel')">
+      <span class="nav-icon">⚡</span>Kegel
+    </button>
+    <button class="nav-btn" id="nav-schedule" onclick="switchView('schedule')">
+      <span class="nav-icon">🕐</span>Schedule
+    </button>
+    <button class="nav-btn" id="nav-overview" onclick="switchView('overview')">
+      <span class="nav-icon">📋</span>Overview
+    </button>
+  </div>
+</div>
+
+<div id="timer-overlay">
+  <div id="timer-task">REST</div>
+  <div id="timer-circle">
+    <div id="timer-count">60</div>
+    <div id="timer-label">seconds</div>
+  </div>
+  <button id="timer-close" onclick="closeTimer()">✕ Close Timer</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// DATA
+const PHASES=[{id:1,label:"Phase 1",sub:"Months 1-3 | Foundation"},{id:2,label:"Phase 2",sub:"Months 4-6 | Hypertrophy"},{id:3,label:"Phase 3",sub:"Months 7-9 | Strength"},{id:4,label:"Phase 4",sub:"Months 10-12 | Batman"}];
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const DAY_LABELS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const REST_DAYS=["Friday","Sunday"];
+function ex(n,s,r,t,rest,cue,flags){return{name:n,sets:s,reps:r,tempo:t,rest:rest,cue:cue||'',flags:flags||[]};}
+
+const WORKOUTS={
+1:{
+Monday:{title:"Chest & Triceps",warmup:["Band Pull-Aparts 2×15","Incline Push-Up 2×15","Arm Circles 2×10 each","Scapular Push-Ups 1×15"],blocks:[
+{label:"Block 1 — Upper Chest Priority",exercises:[ex("30° Incline Barbell Bench Press",5,"8-10","3-0-1-0","120s","Drive bar up and slightly back — ALWAYS first",["priority"]),ex("45° Incline Dumbbell Press",4,"10-12","3-0-1-0","90s","Deep stretch at bottom, squeeze upper pec at top")]},
+{label:"Block 2 — Full Chest",exercises:[ex("Flat Dumbbell Press",3,"10-12","2-0-1-0","90s"),ex("High-to-Low Cable Fly",3,"12-15","2-0-1-1","60s"),ex("Seated Military Shoulder Press",4,"8-10","3-0-1-0","90s")]},
+{label:"Block 3 — Triceps",exercises:[ex("Weighted Parallel Bar Dips",3,"10-12","2-0-1-0","90s"),ex("V-Bar Tricep Pushdowns",3,"12-15","2-0-1-1","60s")]}
+],recovery:["Doorjamb Pec Stretch 2×30s each side","Tricep Overhead Stretch 2×30s each arm"]},
+Tuesday:{title:"Back, Biceps & Traps",warmup:["Band Pull-Aparts 2×15","Hanging Scapular Depressions 2×10","Cat-Cow 2×10","Light Face Pulls 1×20"],blocks:[
+{label:"Block 1 — V-Taper Priority",exercises:[ex("Wide Grip Pull-Ups",5,"8-10","3-0-1-0","120s","MOST IMPORTANT — add weight belt when 10 reps easy",["priority"]),ex("Straight Arm Cable Pulldown",4,"12-15","2-0-1-1","90s","Arms straight throughout — isolates lat WIDTH")]},
+{label:"Block 2 — Trap Development",exercises:[ex("Barbell Shrug",4,"12-15","2-2-1-0","90s","Hold 2s at top — do NOT roll shoulders"),ex("Rack Pull (just below knee)",3,"6-8","2-0-1-0","120s","Squeeze traps at lockout")]},
+{label:"Block 3 — Back Thickness",exercises:[ex("45° Bent-Over Barbell Row",4,"8-10","3-0-1-1","120s"),ex("Single-Arm Dumbbell Row",3,"10-12 each","2-0-1-1","90s"),ex("Rope Face Pulls",4,"12-15","2-0-1-1","60s")]},
+{label:"Block 4 — Biceps",exercises:[ex("Seated Dumbbell Hammer Curls",3,"10-12","2-0-1-1","60s"),ex("EZ-Bar Reverse Curls",3,"10-12","2-0-1-1","60s")]}
+],recovery:["Lat Stretch 2×30s each side","Bicep Wall Stretch 2×30s each arm","Neck Stretch 2×30s each side"]},
+Wednesday:{title:"Legs & Shoulders",warmup:["Bodyweight Squats 2×15","Leg Swings 1×10 each","Hip Circles 1×10 each","Shoulder Dislocates 2×10","Light Lateral Raises 2×15"],blocks:[
+{label:"Block 1 — Lateral Delt Priority",exercises:[ex("Standing Dumbbell Lateral Raise",6,"12-15","2-0-1-2","60s","Lead with elbow, 2s slow descent, zero momentum",["priority"]),ex("Single-Arm Cable Lateral Raise",4,"12-15 each","2-0-1-2","60s","Cable runs behind back — constant tension"),ex("Seated Dumbbell Shoulder Press",4,"8-10","3-0-1-0","90s"),ex("Rear Delt Dumbbell Fly",3,"12-15","","60s")]},
+{label:"Block 2 — Trap Reinforcement",exercises:[ex("Dumbbell Shrug",3,"15-20","2-2-1-0","60s","Longer ROM — better stretch at bottom"),ex("Cable Upright Row",3,"12-15","2-0-1-1","60s")]},
+{label:"Block 3 — Legs",exercises:[ex("Barbell Back Squat",4,"8-10","3-0-1-0","150s"),ex("Barbell Romanian Deadlift",4,"8-10","3-0-1-0","150s"),ex("Dumbbell Walking Lunges",3,"10-12 each","2-0-1-0","90s"),ex("Seated Calf Raise Machine",4,"12-15","2-0-1-1","60s")]}
+],recovery:["Pigeon Pose 2×30s each side","Lying Hamstring Stretch 2×30s each leg","Shoulder Stretch 2×30s each arm"]},
+Thursday:{title:"Arms & Core",warmup:["Wrist Circles 2×10 each","Arm Circles 2×10 each","Plank 2×30s","Light Band Curls & Pushdowns 1×20"],blocks:[
+{label:"Block 1 — Biceps",exercises:[ex("EZ-Bar Curl",3,"10-12","2-0-1-1","90s"),ex("60° Incline Dumbbell Curl",3,"12-15","2-0-1-1","60s","Supinate hard at top — builds bicep peak long head"),ex("Concentration Curl",3,"12 each arm","2-1-2-0","60s")]},
+{label:"Block 2 — Triceps",exercises:[ex("Lying EZ-Bar Tricep Extension",3,"10-12","2-0-1-1","90s"),ex("Rope Overhead Tricep Extension",3,"12-15","","60s","Elbows in"),ex("V-Bar Pushdown",3,"15","2-0-1-1","60s")]},
+{label:"Block 3 — Forearms",exercises:[ex("Barbell Wrist Curl",3,"15-20","2-0-1-1","45s"),ex("Barbell Reverse Wrist Curl",3,"15-20","2-0-1-1","45s"),ex("Farmer's Carry (Moderate)",3,"30 yards","","60s")]},
+{label:"Block 4 — Core",exercises:[ex("Weighted Plank",3,"45-60s hold","","60s"),ex("Hanging Leg Raise",3,"12-15","","60s"),ex("Cable Woodchoppers",3,"12 each side","","60s")]}
+],recovery:["Child's Pose 2×30s","Tricep Stretch 2×30s each arm","Forearm Stretch 2×30s each arm"]},
+Saturday:{title:"Arm Specialization",warmup:["Wrist Circles 2×10 each","Band Pull-Aparts 2×15","Light Curls 2×15","Light Pushdowns 2×15"],blocks:[
+{label:"Block 1 — Compound Foundations",exercises:[ex("EZ-Bar Preacher Curl",4,"10-12","3-0-1-1","90s"),ex("Close-Grip Bench Press",4,"10-12","3-0-1-0","90s")]},
+{label:"Block 2 — Peak & Detail",exercises:[ex("60° Incline Dumbbell Curl",4,"12-15","2-0-1-1","60s","Higher volume than Thursday"),ex("Overhead Rope Tricep Extension",3,"12-15","","60s","Elbows in"),ex("Dumbbell Hammer Curl",3,"12-15","","60s","Neutral grip"),ex("Single-Arm Cable Tricep Kickback",3,"12-15 each","","60s")]},
+{label:"Block 3 — Forearm Finisher (Heavy)",exercises:[ex("Barbell Wrist Curl",3,"15-20","","45s"),ex("Reverse Barbell Curl",3,"12-15","","45s"),ex("Farmer's Carry (HEAVY)",3,"40 yards","","60s","Heavier than Thursday")]}
+],recovery:["Forearm Stretches 2×30s each arm","Tricep Overhead Stretch 2×30s each arm","Bicep Stretch 2×30s each arm"]}
+},
+2:{
+Monday:{title:"Chest & Triceps Hypertrophy",warmup:["Band Pull-Aparts 2×15","Incline Push-Up 2×15","Arm Circles 2×10 each"],blocks:[
+{label:"Block 1 — Upper Chest (Volume Increased)",exercises:[ex("30° Incline Barbell Bench Press",5,"8-10","3-0-1-0","100s","Progress weight every session",["priority"]),ex("45° Incline Dumbbell Press",5,"10-12","3-0-1-0","90s","INCREASED from 4 sets"),ex("Incline Dumbbell Fly",4,"12-15","3-0-1-1","75s","Stretch-focused upper chest isolation",["isnew"])]},
+{label:"Block 2 — Full Chest (Drop Sets)",exercises:[ex("Flat Dumbbell Press",4,"10-12","","90s","Final set: DROP SET — reduce weight 20%, continue to failure",["drop"]),ex("Pec Deck Fly (or Cable Crossover)",4,"12-15","2-0-1-2","60s","Final set: DROP SET",["drop"])]},
+{label:"Block 3 — Shoulders",exercises:[ex("Seated Arnold Press",4,"10-12","3-0-1-0","90s","Replaces Military Press — hits all 3 delt heads",["isnew"])]},
+{label:"Block 4 — Triceps (Superset)",exercises:[ex("Skull Crusher → Close-Grip Bench Press",4,"10-12 / 10-12","","75s","SUPERSET — straight into close grip, no rest between",["super"]),ex("Single-Arm Cable Pushdown",3,"12-15 each","","60s")]}
+],recovery:["Doorjamb Pec Stretch 2×30s each side","Tricep Stretch 2×30s each arm"]},
+Tuesday:{title:"Back, Biceps & Traps Hypertrophy",warmup:["Band Pull-Aparts 2×15","Hanging Scapular Depressions 2×10","Light Face Pulls 1×20"],blocks:[
+{label:"Block 1 — V-Taper (Volume Increased)",exercises:[ex("Wide Grip Pull-Ups (Weighted)",5,"8-10","3-0-1-0","100s","Weight added via belt — progress from Phase 1",["priority"]),ex("Straight Arm Cable Pulldown",5,"12-15","2-0-1-1","75s","INCREASED from 4 sets"),ex("Wide Grip Lat Pulldown",4,"10-12","3-0-1-1","90s","NEW — additional lat width work",["isnew"])]},
+{label:"Block 2 — Traps (Volume Increased)",exercises:[ex("Barbell Shrug",5,"10-12","2-2-1-0","90s","INCREASED from 4 sets"),ex("Rack Pull",4,"6-8","2-0-1-0","120s","INCREASED from 3 sets")]},
+{label:"Block 3 — Back Thickness",exercises:[ex("Chest-Supported T-Bar Row",4,"8-10","3-0-1-1","100s","Replaces bent-over row — removes lower back fatigue",["isnew"]),ex("Single-Arm Dumbbell Row",4,"10-12 each","2-0-1-1","90s"),ex("Rope Face Pulls",4,"12-15","","60s")]},
+{label:"Block 4 — Biceps (Superset)",exercises:[ex("EZ-Bar Curl → Incline Dumbbell Curl",4,"10-12 / 10-12","","75s","SUPERSET — no rest between exercises",["super"]),ex("Cable Curl (peak contraction)",3,"12","","60s","Hold 2s at top of each rep")]}
+],recovery:["Lat Stretch 2×30s each side","Neck Stretch 2×30s each side"]},
+Wednesday:{title:"Legs & Shoulders Hypertrophy",warmup:["Bodyweight Squats 2×15","Leg Swings 1×10 each","Shoulder Dislocates 2×10"],blocks:[
+{label:"Block 1 — Lateral Delt (Drop Sets)",exercises:[ex("Standing Dumbbell Lateral Raise",6,"12-15","2-0-1-2","60s","Final 2 sets: DROP SET — reduce 30%, continue",["priority","drop"]),ex("Single-Arm Cable Lateral Raise",5,"12-15 each","2-0-1-2","60s","INCREASED from 4 sets"),ex("Seated Dumbbell Shoulder Press",5,"8-10","3-0-1-0","90s"),ex("Rear Delt Cable Fly",4,"12-15","","60s")]},
+{label:"Block 2 — Traps",exercises:[ex("Dumbbell Shrug",4,"15-20","2-2-1-0","60s"),ex("Cable Upright Row",4,"12-15","","60s")]},
+{label:"Block 3 — Legs (Volume Increased)",exercises:[ex("Barbell Back Squat",5,"8-10","3-0-1-0","150s","INCREASED from 4 sets"),ex("Romanian Deadlift",4,"8-10","3-0-1-0","150s"),ex("Leg Press",4,"10-12","3-0-1-0","120s","NEW — additional quad volume",["isnew"]),ex("Dumbbell Walking Lunges",4,"12 each","","90s"),ex("Seated Calf Raise",4,"12-15","2-0-1-2","60s")]}
+],recovery:["Pigeon Pose 2×30s each side","Hamstring Stretch 2×30s each leg"]},
+Thursday:{title:"Arms & Core Hypertrophy",blocks:[
+{label:"Block 1 — Biceps (Supersets)",exercises:[ex("EZ-Bar Preacher Curl → 60° Incline Dumbbell Curl",4,"10-12 / 10-12","","75s","SUPERSET",["super"]),ex("Cable Curl",3,"12-15","","60s","Hold 2s at top")]},
+{label:"Block 2 — Triceps (Supersets)",exercises:[ex("Lying EZ-Bar Extension → Rope Overhead Extension",4,"10-12 / 12","","75s","SUPERSET",["super"]),ex("V-Bar Pushdown (DROP SET every set)",3,"15 + drop","","60s","",["drop"])]},
+{label:"Block 3 — Forearms",exercises:[ex("Barbell Wrist Curl",4,"15-20","","45s","INCREASED from 3 sets"),ex("Barbell Reverse Wrist Curl",4,"15-20","","45s"),ex("Farmer's Carry",4,"35 yards","","60s")]},
+{label:"Block 4 — Core",exercises:[ex("Weighted Plank",3,"60s hold","","60s"),ex("Hanging Leg Raise",4,"15","","60s"),ex("Cable Woodchoppers",3,"12 each","","60s"),ex("Ab Wheel Rollout",3,"10","","60s","NEW — advanced core movement",["isnew"])]}
+],recovery:["Child's Pose 2×30s","Forearm Stretch 2×30s each arm"]},
+Saturday:{title:"Arm Specialization Hypertrophy",blocks:[
+{label:"Block 1 — Biceps Volume",exercises:[ex("Barbell Curl",5,"8-10","3-0-1-1","90s"),ex("EZ-Bar Preacher Curl",4,"10-12","3-0-1-1","90s"),ex("60° Incline Dumbbell Curl",4,"12-15","2-0-1-1","60s"),ex("Cable Curl (DROP SET each set)",3,"12 + drop","","60s","",["drop"])]},
+{label:"Block 2 — Triceps Volume",exercises:[ex("Close-Grip Bench Press",5,"8-10","3-0-1-0","90s"),ex("Skull Crusher",4,"10-12","","90s"),ex("Rope Overhead Extension",3,"12-15","","60s"),ex("Cable Pushdown (DROP SET each set)",3,"15 + drop","","60s","",["drop"])]},
+{label:"Block 3 — Forearm Finisher",exercises:[ex("Barbell Wrist Curl",3,"20","","45s"),ex("Reverse Barbell Curl",3,"15","","45s"),ex("Farmer's Carry (HEAVY)",4,"40 yards","","60s")]}
+],recovery:["Forearm Stretches 2×30s each arm","Bicep Stretch 2×30s each arm","Tricep Stretch 2×30s each arm"]}
+},
+3:{
+Monday:{title:"Chest & Triceps Strength",blocks:[
+{label:"Block 1 — Upper Chest Strength",exercises:[ex("30° Incline Barbell Bench Press",5,"5-6","4-1-1-0","180s","HEAVY — 85-90% 1RM",["priority"]),ex("45° Incline Dumbbell Press",4,"8-10","3-0-1-0","120s"),ex("Weighted Dip",5,"6-8","3-0-1-0","150s","Full chest and tricep compound strength",["isnew"])]},
+{label:"Block 2 — Chest Isolation",exercises:[ex("Incline Cable Fly",3,"12-15","3-0-1-1","60s"),ex("Flat Dumbbell Fly",3,"12-15","3-0-1-1","60s")]},
+{label:"Block 3 — Shoulders",exercises:[ex("Barbell Overhead Press (Standing)",5,"5-6","3-0-1-0","180s","Standing engages full core",["isnew"])]},
+{label:"Block 4 — Triceps Strength",exercises:[ex("Board Press (or Floor Press)",4,"5-6","3-0-1-0","150s","Maximum tricep overload"),ex("V-Bar Pushdown",3,"12-15","","60s")]},
+{label:"Conditioning Finisher",exercises:[ex("Push-Up Circuit",3,"Max wide push-ups → max diamond push-ups","","60s btw rounds","3 rounds")],isCircuit:true}
+],recovery:["Pec Stretch 2×30s each","Tricep Stretch 2×30s each"]},
+Tuesday:{title:"Back, Biceps & Traps Strength",blocks:[
+{label:"Block 1 — V-Taper Strength",exercises:[ex("Weighted Wide Grip Pull-Up",6,"5-6","4-1-1-0","180s","INCREASED to 6 sets",["priority"]),ex("Straight Arm Cable Pulldown",4,"12-15","","75s")]},
+{label:"Block 2 — Trap Strength",exercises:[ex("Heavy Barbell Shrug",5,"8-10","2-3-1-0","120s","3s hold at top"),ex("Rack Pull",5,"4-6","2-0-1-0","150s","HEAVY — maximum trap overload"),ex("Barbell Upright Row",4,"8-10","","90s","NEW — heavy trap and delt compound",["isnew"])]},
+{label:"Block 3 — Back Strength",exercises:[ex("Deadlift (Conventional)",4,"4-5","3-0-1-0","240s","NEW in Phase 3 — full posterior chain",["isnew"]),ex("Pendlay Row",4,"5-6","1-0-1-0","180s","Explosive pulling strength",["isnew"]),ex("Single-Arm Row",3,"10 each","","90s")]},
+{label:"Block 4 — Biceps Strength",exercises:[ex("Barbell Curl (HEAVY)",5,"5-6","3-0-1-1","120s"),ex("Rope Face Pulls",4,"15","","60s")]},
+{label:"Conditioning Finisher",exercises:[ex("Pull-Up Circuit","3","Max wide pull-ups → max chin-ups","","90s btw rounds","3 rounds")],isCircuit:true}
+],recovery:["Lat Stretch 2×30s","Neck Stretch 2×30s each side"]},
+Wednesday:{title:"Legs & Shoulders Strength",blocks:[
+{label:"Block 1 — Lateral Delt",exercises:[ex("Standing Dumbbell Lateral Raise",6,"12-15","2-0-1-2","60s","Volume maintained — definition focus"),ex("Single-Arm Cable Lateral Raise",4,"12-15 each","","60s")]},
+{label:"Block 2 — Shoulder Strength",exercises:[ex("Standing Barbell Overhead Press",5,"5-6","3-0-1-0","180s"),ex("Push Press",3,"5","","180s","EXPLOSIVE — Batman athleticism",["isnew"])]},
+{label:"Block 3 — Traps",exercises:[ex("Barbell Shrug (Heavy)",4,"8-10","","90s","Hold 3s at top"),ex("Cable Upright Row",3,"12","","60s")]},
+{label:"Block 4 — Leg Strength",exercises:[ex("Barbell Back Squat (HEAVY)",5,"5-6","4-1-1-0","240s"),ex("Romanian Deadlift",4,"6-8","4-0-1-0","180s"),ex("Bulgarian Split Squat",4,"8 each","","120s","Greater unilateral demand",["isnew"]),ex("Standing Calf Raise (HEAVY)",5,"8-10","2-2-1-2","90s")]},
+{label:"Conditioning Finisher",exercises:[ex("Jump Squat Circuit",3,"15 jump squats → 10 box jumps","","60s btw rounds","3 rounds")],isCircuit:true}
+],recovery:["Pigeon Pose 2×30s","Hamstring Stretch 2×30s each"]},
+Thursday:{title:"Arms & Core Strength",blocks:[
+{label:"Block 1 — Biceps Strength",exercises:[ex("Barbell Curl (Heavy)",5,"5-6","3-0-1-1","120s"),ex("60° Incline Dumbbell Curl",4,"8-10","3-0-1-1","90s")]},
+{label:"Block 2 — Triceps Strength",exercises:[ex("Close-Grip Bench Press (Heavy)",5,"5-6","3-0-1-0","150s"),ex("Weighted Dip",4,"6-8","","120s")]},
+{label:"Block 3 — Forearms",exercises:[ex("Barbell Wrist Curl",4,"15-20","","45s"),ex("Reverse Wrist Curl",4,"15-20","","45s"),ex("Farmer's Carry",4,"40 yards","","60s")]},
+{label:"Block 4 — Core Strength",exercises:[ex("Weighted Plank",4,"60-90s hold","","60s"),ex("Hanging Leg Raise",4,"15-20","","60s"),ex("Ab Wheel Rollout",4,"12-15","","60s"),ex("Dragon Flag Negative",3,"5","5-0-1-0","90s","NEW — advanced Phase 3",["isnew"])]},
+{label:"Conditioning Finisher",exercises:[ex("Core Circuit",3,"20 bicycle crunches → 30s hollow hold → 15 V-ups","","45s btw rounds","3 rounds")],isCircuit:true}
+],recovery:["Child's Pose 2×30s","Forearm Stretch 2×30s each"]},
+Saturday:{title:"Arm Specialization Strength",blocks:[
+{label:"Block 1 — Biceps (Heavy First)",exercises:[ex("Barbell Curl (Heavy)",6,"5-6","3-0-1-1","150s"),ex("EZ-Bar Preacher Curl",4,"8-10","3-0-1-1","90s"),ex("60° Incline Dumbbell Curl",4,"10-12","","60s")]},
+{label:"Block 2 — Triceps (Heavy First)",exercises:[ex("Weighted Dip",6,"5-6","3-0-1-0","150s"),ex("Close-Grip Bench Press",4,"8-10","","90s"),ex("Skull Crusher",3,"10-12","","75s")]},
+{label:"Block 3 — Forearms",exercises:[ex("Barbell Wrist Curl",4,"20","","45s"),ex("Reverse Barbell Curl",4,"15","","45s"),ex("Farmer's Carry (MAXIMUM WEIGHT)",4,"50 yards","","90s")]},
+{label:"Batman Combat Circuit",exercises:[ex("Combat Circuit",3,"10 pull-ups / 20 push-ups / 15 dips / 30s plank","","90s btw rounds","3 rounds — no rest between exercises")],isCircuit:true}
+],recovery:["Full upper body stretch — 5 minutes"]}
+},
+4:{
+Monday:{title:"Chest & Triceps Batman Conditioning",blocks:[
+{label:"Block 1 — Power Chest",exercises:[ex("Plyometric Push-Up",4,"8-10","Explosive","90s","Fast-twitch muscle fibre and athleticism",["isnew"]),ex("30° Incline Barbell Press (85% 1RM)",5,"4-5","3-0-X-0","180s","X = explosive concentric",["priority"]),ex("45° Incline Dumbbell Press",4,"8-10","","90s")]},
+{label:"Block 2 — Chest Conditioning",exercises:[ex("Dumbbell Fly",3,"15","3-0-1-1","60s"),ex("Cable Crossover",3,"15","","60s")]},
+{label:"Block 3 — Shoulder Power",exercises:[ex("Push Press (Explosive)",5,"4-5","Explosive","150s"),ex("Lateral Raise",6,"15","2-0-1-2","45s")]},
+{label:"Block 4 — Triceps",exercises:[ex("Weighted Dip",4,"8-10","","90s"),ex("Overhead Extension",3,"12","","60s")]},
+{label:"Batman Conditioning Circuit",exercises:[ex("4 Rounds: 15 plyometric push-ups / 10 dips / 20 lateral raises / 15 tricep pushdowns",4,"4 rounds","","90s btw rounds","30s rest between exercises")],isCircuit:true}
+],recovery:["Pec Stretch + Shoulder Stretch 2×30s each"]},
+Tuesday:{title:"Back, Biceps & Traps Batman Conditioning",blocks:[
+{label:"Block 1 — V-Taper Power",exercises:[ex("Weighted Wide Pull-Up (Explosive)",6,"5-6","Explosive concentric","150s","Pull explosively, lower 3s controlled",["priority"]),ex("Straight Arm Pulldown",4,"15","","60s"),ex("Wide Grip Lat Pulldown",4,"10","3-0-1-0","90s")]},
+{label:"Block 2 — Trap Power",exercises:[ex("Heavy Barbell Shrug",5,"8-10","","90s","Hold 3s at top"),ex("Rack Pull (Maximum Weight)",5,"4-5","","180s")]},
+{label:"Block 3 — Back Power",exercises:[ex("Deadlift (Competition Style)",5,"3-4","3-0-X-0","240s"),ex("Pendlay Row (Explosive)",4,"5","","150s")]},
+{label:"Block 4 — Biceps",exercises:[ex("Barbell Curl",4,"8-10","","75s"),ex("Incline Curl",3,"12","","60s")]},
+{label:"Batman Conditioning Circuit",exercises:[ex("4 Rounds: Max pull-ups / 15 face pulls / 20 hammer curls / 10 inverted rows",4,"4 rounds","","90s btw rounds","30s rest between exercises")],isCircuit:true}
+],recovery:["Lat Stretch 2×30s","Neck Stretch 2×30s each"]},
+Wednesday:{title:"Legs & Shoulders Batman Conditioning",blocks:[
+{label:"Block 1 — Shoulder Power",exercises:[ex("Push Press (Maximum)",5,"3-4","","180s"),ex("Lateral Raise",6,"15","2-0-1-2","45s"),ex("Rear Delt Fly",4,"15","","60s")]},
+{label:"Block 2 — Traps",exercises:[ex("Heavy Shrug",5,"8","","90s","Hold 3s at top"),ex("Cable Upright Row",3,"12","","60s")]},
+{label:"Block 3 — Leg Power",exercises:[ex("Box Jump",5,"5","Explosive","120s","Batman athleticism — fast-twitch development",["isnew"]),ex("Barbell Squat (Heavy)",5,"4-5","","240s"),ex("Single Leg Romanian Deadlift",4,"8 each","3-0-1-0","120s"),ex("Bulgarian Split Squat",4,"8 each","","120s"),ex("Jump Squat",3,"10","Explosive","90s")]},
+{label:"Batman Conditioning Circuit",exercises:[ex("4 Rounds: 10 box jumps / 15 jump squats / 20 lateral raises / 30s wall sit",4,"4 rounds","","90s btw rounds","30s rest between exercises")],isCircuit:true}
+],recovery:["Pigeon Pose 2×30s","Hip Flexor Stretch 2×30s each"]},
+Thursday:{title:"Arms & Core Batman Conditioning",blocks:[
+{label:"Block 1 — Biceps Power",exercises:[ex("Barbell Curl (Heavy)",5,"5-6","","120s"),ex("Incline Curl",4,"10","","75s"),ex("Cable Curl",3,"15","","60s")]},
+{label:"Block 2 — Triceps Power",exercises:[ex("Weighted Dip",5,"6-8","","120s"),ex("Close-Grip Bench",4,"6-8","","90s"),ex("Rope Extension",3,"12","","60s")]},
+{label:"Block 3 — Forearms",exercises:[ex("Barbell Wrist Curl",4,"20","","45s"),ex("Reverse Wrist Curl",4,"20","","45s"),ex("Farmer's Carry (HEAVY)",4,"50 yards","","90s")]},
+{label:"Block 4 — Batman Core",exercises:[ex("Dragon Flag",4,"8-10","","90s"),ex("Hanging Leg Raise",4,"20","","60s"),ex("Ab Wheel Rollout",4,"15","","60s"),ex("Weighted Plank",3,"90s hold","","60s")]},
+{label:"Batman Conditioning Circuit",exercises:[ex("4 Rounds: 20 bicycle crunches / 15 V-ups / 10 dragon flag negatives / 30s hollow body hold",4,"4 rounds","","90s btw rounds","30s rest between exercises")],isCircuit:true}
+],recovery:["Full core stretch — 5 minutes"]},
+Saturday:{title:"Arm Specialization Batman Conditioning",blocks:[
+{label:"Block 1 — Maximum Biceps",exercises:[ex("Barbell Curl (Maximum Weight)",6,"4-5","","150s"),ex("Preacher Curl",4,"8","","90s"),ex("Incline Curl",4,"10","","75s"),ex("Cable Curl DROP SET",3,"12 + drop","","60s","",["drop"])]},
+{label:"Block 2 — Maximum Triceps",exercises:[ex("Weighted Dip (Maximum Weight)",6,"4-5","","150s"),ex("Close-Grip Bench",4,"6-8","","90s"),ex("Skull Crusher",3,"10","","75s"),ex("Cable Pushdown DROP SET",3,"15 + drop","","60s","",["drop"])]},
+{label:"Block 3 — Forearms",exercises:[ex("Barbell Wrist Curl",4,"20","","45s"),ex("Reverse Curl",4,"15","","45s"),ex("Farmer's Carry (MAXIMUM)",5,"50 yards","","90s")]},
+{label:"Batman Final Conditioning Circuit — 5 Rounds",exercises:[ex("5 Rounds: 10 weighted pull-ups / 15 weighted dips / 20 barbell curls / 20 tricep pushdowns / 30s plank",5,"5 rounds — ultimate test","","2 min btw rounds","Maximum intensity")],isCircuit:true}
+],recovery:["Full body upper stretch — 10 minutes"]}
+}
+};
+
+const KEGEL_WEEKS=[
+{label:"Wks 1-2",title:"Foundation",sets:[{label:"Set 1",detail:"13 Quick Contractions — 1s squeeze → 1s release",rest:"Rest: 30s"},{label:"Set 2",detail:"6 Slow Hold Contractions — 5s hold → 4s full release",rest:"Rest: 45s"},{label:"Set 3",detail:"13 Quick Contractions",rest:"Rest: 30s"}],totalSets:3,duration:"4-5 min",dailySets:9},
+{label:"Wks 3-4",title:"Build",sets:[{label:"Set 1",detail:"19 Quick Contractions — 1s squeeze → 1s release",rest:"Rest: 30s"},{label:"Set 2",detail:"9 Slow Hold Contractions — 6s hold → 4s full release",rest:"Rest: 45s"},{label:"Set 3",detail:"19 Quick Contractions",rest:"Rest: 30s"},{label:"Set 4",detail:"9 Slow Hold Contractions — 6s hold → 4s release",rest:"Rest: 60s"}],totalSets:4,duration:"6-7 min",dailySets:12},
+{label:"Wks 5-6",title:"Strength Dev",sets:[{label:"Set 1",detail:"25 Quick Contractions — 1s squeeze → 1s release",rest:"Rest: 30s"},{label:"Set 2",detail:"13 Slow Hold Contractions — 8s hold → 4s release",rest:"Rest: 60s"},{label:"Set 3",detail:"25 Quick Contractions",rest:"Rest: 30s"},{label:"Set 4",detail:"13 Slow Hold Contractions — 8s hold → 4s release",rest:"Rest: 60s"}],totalSets:4,duration:"8-10 min",dailySets:12},
+{label:"Wks 7-8",title:"Adv Strength",sets:[{label:"Set 1",detail:"30 Quick Contractions — 1s squeeze → 1s release",rest:"Rest: 30s"},{label:"Set 2",detail:"15 Slow Hold Contractions — 10s hold → 5s release",rest:"Rest: 60s"},{label:"Set 3",detail:"30 Quick Contractions",rest:"Rest: 30s"},{label:"Set 4",detail:"15 Slow Hold Contractions — 10s hold → 5s release",rest:"Rest: 60s"},{label:"Set 5",detail:"20 Quick Contractions (burnout)",rest:"Rest: 30s"}],totalSets:5,duration:"10-12 min",dailySets:15},
+{label:"Wks 9-12",title:"Batman Level",sets:[{label:"Set 1",detail:"40 Quick Contractions — 1s squeeze → 1s release",rest:"Rest: 30s"},{label:"Set 2",detail:"20 Slow Hold Contractions — 15s hold → 5s release",rest:"Rest: 75s"},{label:"Set 3",detail:"40 Quick Contractions",rest:"Rest: 30s"},{label:"Set 4",detail:"20 Slow Hold Contractions — 15s hold → 5s release",rest:"Rest: 75s"},{label:"Set 5",detail:"30 Quick Contractions (burnout)",rest:"Rest: 30s"}],totalSets:5,duration:"12-15 min",dailySets:15}
+];
+
+const PHASE_GOALS={
+1:["Establish neuromuscular connection with all major muscle groups","Introduce direct trap and forearm training (previously absent)","Begin closing the V-taper gap with pull-up and lat width prioritisation","Start upper chest rebalancing — incline = 60% of chest volume","Build baseline strength for Phase 2 hypertrophy loading"],
+2:["Maximise muscle hypertrophy across all groups","Increase volume significantly (additional sets per exercise)","Introduce drop sets and supersets for metabolic stress","Strengthen the V-taper with increased back volume","Upper chest shelf becomes clearly visible by end of Phase 2"],
+3:["Transition to heavier compound loading (strength focus)","Rep range drops to 5-8 on primary lifts","Muscle separation improving — body fat reaching 12-14%","Introduce athletic conditioning elements (Batman combat fitness)","Maintain hypertrophy gains from Phase 2 with reduced isolation volume"],
+4:["Body fat reaching 10-12% — Batman physique fully visible","Peak athleticism — strength, power and conditioning combined","Full 6-pack visible with oblique detail","Maintain all muscle mass built in Phases 1-3","Athletic performance matching Batman's combat capability"]
+};
+
+const DAILY_SCHEDULE=[
+{time:"5:45 AM",activity:"Wake + 500ml water",note:"",type:""},
+{time:"5:50 AM",activity:"Morning Ab Routine",note:"Stage 1-4 progressive",type:""},
+{time:"6:15 AM",activity:"KEGEL SESSION 1",note:"3-5 sets per current week",type:"kegel"},
+{time:"6:20 AM",activity:"Shower",note:"",type:""},
+{time:"6:30 AM",activity:"Green Drink + Morning Supplement Stack",note:"",type:""},
+{time:"7:30 AM",activity:"Light Snack",note:"",type:""},
+{time:"10:00 AM",activity:"Overnight Oats + Midday Supplements",note:"",type:""},
+{time:"10:15 AM",activity:"KEGEL SESSION 2",note:"Seated at work — discreet",type:"kegel"},
+{time:"1:00 PM",activity:"Enhanced Nut Mix",note:"",type:""},
+{time:"5:00 PM",activity:"Elite Repair Shake + Banana",note:"",type:""},
+{time:"5:45 PM",activity:"Pre-Workout Snack + L-Citrulline 6g",note:"",type:""},
+{time:"6:30 PM",activity:"TRAINING SESSION",note:"Phase 1-4 current day",type:"training"},
+{time:"7:45 PM",activity:"Elite Repair Post-Workout + Zinc + Fenugreek",note:"",type:""},
+{time:"8:30 PM",activity:"Power Bowl + Evening Supplements",note:"",type:""},
+{time:"9:30 PM",activity:"KEGEL SESSION 3",note:"Before sleep",type:"kegel"},
+{time:"10:00 PM",activity:"Sleep",note:"",type:""}
+];
+
+// STATE
+let currentPhase=1,currentDay="Monday",currentKegel=0,timerInterval=null,timerSecs=0;
+
+function init(){
+  const today=new Date().getDay();
+  const dayMap=[6,0,1,2,3,4,5];
+  currentDay=DAYS[dayMap[today]];
+  buildPhaseTabs();buildDayPills();renderWorkout();
+  buildWeekSelector();renderKegel();renderSchedule();renderOverview();
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+function switchView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('nav-'+v).classList.add('active');
+  const subs={training:'Complete 4-Phase Training Programme',kegel:'Daily Kegel Progressive Plan',schedule:'Daily Schedule Integration',overview:'Phase Goals & Structure'};
+  document.getElementById('topbar-sub').textContent=subs[v];
+  document.getElementById('content').scrollTop=0;
+}
+
+function buildPhaseTabs(){
+  document.getElementById('phase-tabs').innerHTML=PHASES.map(p=>`<div class="phase-tab${p.id===currentPhase?' active':''}" onclick="selectPhase(${p.id})">${p.label}</div>`).join('');
+}
+function buildDayPills(){
+  document.getElementById('day-pills').innerHTML=DAYS.map((d,i)=>`<div class="day-pill${d===currentDay?' active':''}${REST_DAYS.includes(d)?' rest':''}" onclick="selectDay('${d}')">${DAY_LABELS[i]}</div>`).join('');
+}
+function selectPhase(p){currentPhase=p;buildPhaseTabs();renderWorkout();}
+function selectDay(d){currentDay=d;buildDayPills();renderWorkout();}
+
+function renderWorkout(){
+  const c=document.getElementById('workout-display');
+  if(REST_DAYS.includes(currentDay)){
+    c.innerHTML=`<div class="card rest-card"><div class="rest-icon">🦇</div><div class="rest-title">Rest Day</div><div class="rest-text">Recovery is when growth happens.<br><br>Stay hydrated. Get quality sleep.<br>Complete your 3 Kegel sessions.<br><br><em>"I am Batman."</em></div></div>`;
+    return;
+  }
+  const data=WORKOUTS[currentPhase][currentDay];
+  if(!data){c.innerHTML='<div class="card"><div class="card-sub">No session data.</div></div>';return;}
+  let html=`<div class="session-header">${data.title}</div><div class="session-sub">Phase ${currentPhase} — ${currentDay}</div>`;
+  if(data.warmup){
+    html+=`<div class="wu-section"><div class="wu-title">Warm-Up</div>`;
+    data.warmup.forEach(w=>{html+=`<div class="wu-item">• ${w}</div>`;});
+    html+=`</div>`;
+  }
+  data.blocks.forEach(block=>{
+    html+=`<div class="block-label">${block.label}</div>`;
+    block.exercises.forEach(e=>{
+      const isPriority=e.flags.includes('priority');
+      const isNew=e.flags.includes('isnew');
+      const isDrop=e.flags.includes('drop');
+      const isSuper=e.flags.includes('super');
+      const isCircuit=block.isCircuit;
+      let cls='ex-row';
+      if(isPriority)cls+=' priority';
+      if(isNew)cls+=' is-new';
+      if(isCircuit)cls+=' is-circuit';
+      let badges='';
+      if(isPriority)badges+='<span class="badge badge-priority">★ KEY</span>';
+      if(isNew)badges+='<span class="badge badge-new">NEW</span>';
+      if(isDrop)badges+='<span class="badge badge-drop">DROP SET</span>';
+      if(isSuper)badges+='<span class="badge badge-super">SUPERSET</span>';
+      let details=[];
+      if(e.sets)details.push(`Sets: ${e.sets}`);
+      if(e.reps)details.push(`Reps: ${e.reps}`);
+      if(e.tempo)details.push(`Tempo: ${e.tempo}`);
+      if(e.rest)details.push(`Rest: ${e.rest}`);
+      const rm=(e.rest||'').match(/^(\d+)s/);
+      const restSecs=rm?parseInt(rm[1]):0;
+      html+=`<div class="${cls}"><div class="ex-name">${e.name}${badges}</div><div class="ex-detail">${details.join(' | ')}</div>${e.cue?`<div class="ex-cue">${e.cue}</div>`:''} ${restSecs>0?`<button class="rest-timer-btn" onclick="startTimer(${restSecs},'Rest — ${e.name.substring(0,28).replace(/'/g,"\\'")}')">⏱ Rest Timer (${restSecs}s)</button>`:''}</div>`;
+    });
+  });
+  if(data.recovery){
+    html+=`<div class="wu-section" style="margin-top:12px;border-left:3px solid #2dc653;"><div class="wu-title" style="color:#2dc653;">Recovery</div>`;
+    data.recovery.forEach(r=>{html+=`<div class="wu-item">• ${r}</div>`;});
+    html+=`</div>`;
+  }
+  html+='<div class="spacer"></div>';
+  c.innerHTML=html;
+}
+
+function buildWeekSelector(){
+  document.getElementById('week-selector').innerHTML=KEGEL_WEEKS.map((w,i)=>`<div class="week-pill${i===currentKegel?' active':''}" onclick="selectKegel(${i})">${w.label}</div>`).join('');
+}
+function selectKegel(i){currentKegel=i;buildWeekSelector();renderKegel();}
+
+function renderKegel(){
+  const wk=KEGEL_WEEKS[currentKegel];
+  document.getElementById('k-sets').textContent=wk.dailySets;
+  document.getElementById('k-dur').textContent=wk.duration;
+  const sessions=["Session 1 — 6:15 AM","Session 2 — 10:15 AM","Session 3 — 9:30 PM"];
+  let html='';
+  sessions.forEach(sTitle=>{
+    html+=`<div class="kegel-session-card"><div class="kegel-session-title">🦇 ${sTitle} — ${wk.title}</div>`;
+    wk.sets.forEach(s=>{html+=`<div class="kegel-set-row"><div class="kegel-set-label">${s.label}</div><div class="kegel-set-detail">${s.detail}</div><div class="ex-detail" style="margin-top:4px;">${s.rest}</div></div>`;});
+    const rs=wk.totalSets>=5?75:wk.totalSets>=4?60:45;
+    html+=`<button class="kegel-timer-btn" onclick="startTimer(${rs},'Kegel Rest — ${wk.title}')">⏱ Start Rest Timer (${rs}s)</button></div>`;
+  });
+  html+='<div class="spacer"></div>';
+  document.getElementById('kegel-display').innerHTML=html;
+}
+
+function renderSchedule(){
+  let html='';
+  DAILY_SCHEDULE.forEach(item=>{
+    const cls=item.type==='kegel'?'schedule-kegel':item.type==='training'?'schedule-training':'';
+    html+=`<div class="schedule-row"><div class="schedule-time">${item.time}</div><div><div class="schedule-activity ${cls}">${item.activity}</div>${item.note?`<div class="schedule-note">${item.note}</div>`:''}</div></div>`;
+  });
+  document.getElementById('schedule-display').innerHTML=html;
+}
+
+function renderOverview(){
+  let html='';
+  PHASES.forEach(p=>{
+    html+=`<div class="card"><div class="card-title">Phase ${p.id} — ${p.label}</div><div class="card-sub" style="margin-bottom:10px;">${p.sub}</div>`;
+    PHASE_GOALS[p.id].forEach(g=>{html+=`<div class="goal-bullet">${g}</div>`;});
+    html+=`</div>`;
+  });
+  document.getElementById('phase-goals-display').innerHTML=html;
+}
+
+function startTimer(secs,label){
+  if(timerInterval)clearInterval(timerInterval);
+  timerSecs=secs;
+  document.getElementById('timer-task').textContent=label||'REST';
+  document.getElementById('timer-count').textContent=secs;
+  document.getElementById('timer-label').textContent='seconds remaining';
+  document.getElementById('timer-overlay').classList.add('show');
+  timerInterval=setInterval(()=>{
+    timerSecs--;
+    document.getElementById('timer-count').textContent=timerSecs;
+    if(timerSecs<=0){
+      clearInterval(timerInterval);
+      document.getElementById('timer-count').textContent='✓';
+      document.getElementById('timer-label').textContent='GO!';
+      if(navigator.vibrate)navigator.vibrate([200,100,200]);
+      showToast('Rest complete — GO! 🦇');
+    }
+  },1000);
+}
+
+function closeTimer(){
+  if(timerInterval)clearInterval(timerInterval);
+  document.getElementById('timer-overlay').classList.remove('show');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
